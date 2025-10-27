@@ -18,26 +18,22 @@ interface AccordionProps {
   children: React.ReactNode
 }
 
-const Accordion = ({ children, className, type, ...props }: AccordionProps) => {
+const Accordion = ({ children, className, type }: AccordionProps) => {
   const [openItems, setOpenItems] = React.useState<string[]>([])
 
   const toggleItem = (value: string) => {
     if (type === "single") {
-      setOpenItems(prev => prev.includes(value) ? [] : [value])
+      setOpenItems(prev => (prev.includes(value) ? [] : [value]))
     } else {
       setOpenItems(prev =>
-        prev.includes(value)
-          ? prev.filter(item => item !== value)
-          : [...prev, value]
+        prev.includes(value) ? prev.filter(item => item !== value) : [...prev, value]
       )
     }
   }
 
   return (
     <AccordionContext.Provider value={{ openItems, toggleItem }}>
-      <div className={cn("space-y-2", className)}>
-        {children}
-      </div>
+      <div className={cn("space-y-2", className)}>{children}</div>
     </AccordionContext.Provider>
   )
 }
@@ -48,7 +44,11 @@ interface AccordionItemProps {
   children: React.ReactNode
 }
 
-const AccordionItem = ({ children, className, value, ...props }: AccordionItemProps) => {
+// Types for injected props passed via cloneElement
+interface AccordionInjectedProps { value?: string; isOpen?: boolean }
+type AccordionChildElement = React.ReactElement<AccordionInjectedProps>
+
+const AccordionItem = ({ children, className, value }: AccordionItemProps) => {
   const context = React.useContext(AccordionContext)
   const isOpen = context?.openItems.includes(value) || false
 
@@ -56,7 +56,7 @@ const AccordionItem = ({ children, className, value, ...props }: AccordionItemPr
     <div className={cn("border rounded-lg", className)}>
       {React.Children.map(children, child =>
         React.isValidElement(child)
-          ? React.cloneElement(child as React.ReactElement<any>, { value, isOpen })
+          ? React.cloneElement(child as AccordionChildElement, { value, isOpen })
           : child
       )}
     </div>
@@ -92,13 +92,9 @@ interface AccordionContentProps {
   isOpen?: boolean
 }
 
-const AccordionContent = ({ children, className, isOpen, ...props }: AccordionContentProps) => (
+const AccordionContent = ({ children, className, isOpen }: AccordionContentProps) => (
   <>
-    {isOpen && (
-      <div className={cn("px-4 pb-4", className)}>
-        {children}
-      </div>
-    )}
+    {isOpen && <div className={cn("px-4 pb-4", className)}>{children}</div>}
   </>
 )
 
